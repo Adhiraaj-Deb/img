@@ -40,38 +40,39 @@ async function init() {
 
 // Clipboard Support Detection
 async function checkClipboardSupport() {
-    try {
-        // Basic check for navigator.clipboard
-        if (!navigator.clipboard || !navigator.clipboard.write) {
-            setSupportStatus(false, "Your browser does not support copying images to the clipboard natively.");
-            return;
-        }
-
-        // Check if ClipboardItem is defined
-        if (typeof ClipboardItem === 'undefined') {
-            setSupportStatus(false, "ClipboardItem API is not supported in this browser.");
-            return;
-        }
+    // If the inline script already ran, use that result
+    if (typeof window.isClipboardSupported !== 'undefined') {
+        isClipboardSupported = window.isClipboardSupported;
         
-        // Secure context check
-        if (!window.isSecureContext) {
-            setSupportStatus(false, "Clipboard API requires a secure context (HTTPS).");
+        // We still need to check SVG support if supported
+        if (isClipboardSupported && typeof ClipboardItem !== 'undefined' && ClipboardItem.supports) {
+            try {
+                supportsSvg = ClipboardItem.supports('image/svg+xml');
+            } catch (e) {
+                supportsSvg = false;
+            }
+        }
+        return;
+    }
+
+    try {
+        // Fallback check if for some reason inline script didn't run
+        if (!navigator.clipboard || !navigator.clipboard.write || typeof ClipboardItem === 'undefined' || !window.isSecureContext) {
+            let msg = "Your browser does not support copying images natively.";
+            if (!window.isSecureContext) msg = "Clipboard API requires a secure context (HTTPS).";
+            setSupportStatus(false, msg);
             return;
         }
 
         isClipboardSupported = true;
         setSupportStatus(true, "Image clipboard writing is supported.");
 
-        // Check SVG support if available
         if (ClipboardItem.supports) {
             try {
                 supportsSvg = ClipboardItem.supports('image/svg+xml');
             } catch (e) {
                 supportsSvg = false;
             }
-        } else {
-            // Assume false if supports() is not available
-            supportsSvg = false;
         }
     } catch (err) {
         setSupportStatus(false, "Unable to verify clipboard support.");

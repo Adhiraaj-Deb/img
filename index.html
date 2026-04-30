@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Image Clipboard</title>
-    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="/styles.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
@@ -101,6 +101,38 @@
         <p>Processes locally. No data leaves your device.</p>
     </footer>
 
-    <script src="script.js"></script>
+    <script>
+        // Immediate check for clipboard support to avoid "Checking..." flicker
+        (function() {
+            const banner = document.getElementById('support-banner');
+            const text = document.getElementById('support-text');
+            const checking = document.getElementById('icon-checking');
+            const supported = document.getElementById('icon-supported');
+            const unsupported = document.getElementById('icon-unsupported');
+
+            const isSupported = !!(navigator.clipboard && navigator.clipboard.write && typeof ClipboardItem !== 'undefined' && window.isSecureContext);
+
+            if (isSupported) {
+                banner.className = 'support-banner supported';
+                text.textContent = 'Image clipboard writing is supported.';
+                checking.classList.add('hidden');
+                supported.classList.remove('hidden');
+            } else if (!window.isSecureContext) {
+                banner.className = 'support-banner unsupported';
+                text.textContent = 'Clipboard API requires a secure context (HTTPS).';
+                checking.classList.add('hidden');
+                unsupported.classList.remove('hidden');
+            } else {
+                banner.className = 'support-banner unsupported';
+                text.textContent = 'Your browser does not support copying images natively.';
+                checking.classList.add('hidden');
+                unsupported.classList.remove('hidden');
+            }
+            
+            // Expose result for main script
+            window.isClipboardSupported = isSupported;
+        })();
+    </script>
+    <script type="module" src="/script.js"></script>
 </body>
 </html>
