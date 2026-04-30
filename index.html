@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Image Clipboard</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <meta name="description" content="A tool to upload an image and safely copy it to your system clipboard using native browser APIs.">
+</head>
+<body>
+    <!-- Live region for screen readers -->
+    <div id="live-region" class="visually-hidden" aria-live="polite"></div>
+
+    <header class="app-header">
+        <div class="header-content">
+            <svg class="logo-icon" xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                <circle cx="15.5" cy="15.5" r="2.5"></circle>
+            </svg>
+            <div>
+                <h1>Image Clipboard</h1>
+                <p>Upload, preview, and copy images to your clipboard.</p>
+            </div>
+        </div>
+    </header>
+
+    <main class="app-main">
+        <section id="support-banner" class="support-banner checking">
+            <div class="support-icon">
+                <svg id="icon-checking" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="spin"><line x1="12" y1="2" x2="12" y2="6"></line><line x1="12" y1="18" x2="12" y2="22"></line><line x1="4.93" y1="4.93" x2="7.76" y2="7.76"></line><line x1="16.24" y1="16.24" x2="19.07" y2="19.07"></line><line x1="2" y1="12" x2="6" y2="12"></line><line x1="18" y1="12" x2="22" y2="12"></line><line x1="4.93" y1="19.07" x2="7.76" y2="16.24"></line><line x1="16.24" y1="7.76" x2="19.07" y2="4.93"></line></svg>
+                <svg id="icon-supported" class="hidden" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
+                <svg id="icon-unsupported" class="hidden" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
+            </div>
+            <p id="support-text">Checking clipboard API support...</p>
+        </section>
+
+        <div id="app-card" class="card">
+            <!-- Empty State / Upload Zone -->
+            <div id="upload-zone" class="upload-zone" tabindex="0" role="button" aria-label="Drop image here or click to select">
+                <input type="file" id="file-input" accept="image/png, image/jpeg, image/webp, image/gif, image/svg+xml" class="visually-hidden">
+                <div class="upload-content">
+                    <div class="upload-icon">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+                            <circle cx="8.5" cy="8.5" r="1.5"></circle>
+                            <polyline points="21 15 16 10 5 21"></polyline>
+                        </svg>
+                    </div>
+                    <span class="upload-text">Drag & drop an image here</span>
+                    <span class="upload-subtext">or click to browse files</span>
+                    <span class="upload-formats">PNG, JPG, WEBP, GIF, SVG</span>
+                </div>
+            </div>
+
+            <!-- Preview State -->
+            <div id="preview-zone" class="preview-zone hidden">
+                <div class="image-container">
+                    <img id="image-preview" src="" alt="Image preview">
+                    <div id="image-loading" class="image-loading hidden">
+                        <div class="spinner"></div>
+                        <span>Processing...</span>
+                    </div>
+                </div>
+                
+                <div class="metadata-panel">
+                    <h3 id="meta-filename" class="meta-filename" title="">filename.png</h3>
+                    <div class="meta-details">
+                        <span id="meta-type" class="badge">image/png</span>
+                        <span id="meta-size" class="badge">100 KB</span>
+                        <span id="meta-dimensions" class="badge">1920 &times; 1080</span>
+                    </div>
+                </div>
+
+                <div id="status-message" class="status-message hidden" role="alert"></div>
+
+                <div class="actions">
+                    <button id="btn-copy" class="btn btn-primary">
+                        <svg class="btn-icon" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                        </svg>
+                        Copy to Clipboard
+                    </button>
+                    <button id="btn-clear" class="btn btn-secondary">
+                        <svg class="btn-icon" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <line x1="18" y1="6" x2="6" y2="18"></line>
+                            <line x1="6" y1="6" x2="18" y2="18"></line>
+                        </svg>
+                        Clear
+                    </button>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer class="app-footer">
+        <p>Processes locally. No data leaves your device.</p>
+    </footer>
+
+    <script src="script.js"></script>
+</body>
+</html>

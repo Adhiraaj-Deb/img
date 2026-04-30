@@ -1,0 +1,8 @@
+include ':app'
+project(':app').projectDir = new File('android/app')
+
+include ':capacitor-android'
+project(':capacitor-android').projectDir = new File('android/capacitor-android')
+
+include ':capacitor-cordova-android-plugins'
+project(':capacitor-cordova-android-plugins').projectDir = new File('android/capacitor-cordova-android-plugins')
